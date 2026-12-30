@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMR | Enterprise Task Workspace</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+  <aside class="sidebar">
+    <div class="sidebar-brand">CMR</div>
+    <div class="sidebar-section">
+      <span class="section-label">OPERATIONS</span>
+      <a href="#" class="nav-item active" data-view-link="list">My Assigned Tasks</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="live-status">
+        <span>&#9679; CMR Live</span>
+        <span class="badge-prod">PROD</span>
+      </div>
+      <div class="user-card">
+        <div class="avatar" id="sidebarAvatar">AR</div>
+        <div class="user-info">
+          <strong id="sidebarName">User</strong>
+          <span id="sidebarRole">Employee</span>
+        </div>
+        <button id="logoutBtn" class="btn-icon" title="Sign Out">&#x21AA;</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <button id="openNewTaskBtn" class="btn-primary">+ New Task</button>
+        <button id="exportCsvBtn" class="btn-secondary">Export CSV</button>
+      </div>
+      <div class="topbar-user">
+        <div class="avatar" id="topbarAvatar">AR</div>
+        <div>
+          <strong id="topbarName">User</strong>
+          <span class="role-pill" id="topbarRole">Employee</span>
+        </div>
+        <button id="topbarLogoutBtn" class="filter-pill" style="margin-left:8px;">Logout</button>
+      </div>
+    </header>
+
+    <section class="workbench">
+      <div class="workbench-header">
+        <div>
+          <p class="breadcrumb">PERSONALIZED WORKBENCH / Accountability &amp; Deadlines</p>
+          <h1>Deliverables for <span class="highlight" id="welcomeName">User (You)</span> <span class="count-pill" id="totalPill">0 Deliverables</span></h1>
+        </div>
+        <div class="view-tabs" id="viewTabs">
+          <button class="view-tab active" data-view="list">List View</button>
+          <button class="view-tab" data-view="kanban">Kanban Board</button>
+          <button class="view-tab" data-view="calendar">Calendar</button>
+          <button class="view-tab" data-view="analytics">Analytics</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card active">
+          <span class="kpi-title">Total Assigned:</span>
+          <strong id="kpiTotal">0 Deliverables</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Awaiting Approval:</span>
+          <strong id="kpiApproval">0 Need Review</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Completed (Done):</span>
+          <strong id="kpiDone">0 Verified (0%)</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">In Progress:</span>
+          <strong id="kpiProgress">0 Active</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-title">Pending Backlog:</span>
+          <strong id="kpiPending">0 Pending</strong>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="status-filters" id="statusFilters">
+          <button class="filter-pill active" data-status="All">All <span class="pill-count" id="cntAll">0</span></button>
+          <button class="filter-pill" data-status="Awaiting My Approval">Awaiting My Approval <span class="pill-count" id="cntApproval">0</span></button>
+          <button class="filter-pill" data-status="Pending">Pending <span class="pill-count" id="cntPending">0</span></button>
+          <button class="filter-pill" data-status="In Progress">In Progress <span class="pill-count" id="cntProgress">0</span></button>
+          <button class="filter-pill" data-status="Done">Done <span class="pill-count" id="cntDone">0</span></button>
+          <button class="filter-pill" data-status="Not Applicable">Not Applicable <span class="pill-count" id="cntNA">0</span></button>
+        </div>
+        <div class="search-controls">
+          <input type="text" id="searchInput" placeholder="Search tasks..." />
+          <select id="priorityFilter">
+            <option value="All">All Priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="eventFilter">
+            <option value="All">All Events/Projects</option>
+          </select>
+          <select id="assigneeFilter">
+            <option value="All">All Assignees</option>
+          </select>
+          <select id="sortSelect">
+            <option value="latest">Due Date (Latest First)</option>
+            <option value="oldest">Due Date (Oldest First)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <span id="bulkCount">0 selected</span>
+        <div class="bulk-actions">
+          <button id="bulkDoneBtn" class="btn-primary">Mark as Done</button>
+          <select id="bulkPrioritySelect">
+            <option value="">Change Priority...</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <button id="bulkDeleteBtn" class="btn-danger">Delete</button>
+        </div>
+      </div>
+
+      <div id="viewContainer"></div>
+    </section>
+  </main>
+
+  <!-- New Task Slide-Over Drawer -->
+  <div id="newTaskDrawer" class="drawer-overlay" hidden>
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 id="newTaskTitle">Assign New Task</h2>
+        <button id="closeNewTaskBtn" class="btn-icon">&times;</button>
+      </div>
+      <form id="newTaskForm" class="drawer-form">
+        <div class="form-group">
+          <label for="taskTitle">Task Title *</label>
+          <input type="text" id="taskTitle" required placeholder="e.g., Finalize Q1 Event Deck" />
+        </div>
+        <div class="form-group">
+          <label for="taskEvent">Event / Project Name</label>
+          <input type="text" id="taskEvent" placeholder="e.g., Annual Tech Summit" />
+        </div>
+        <div class="form-group" id="assigneeGroup">
+          <label for="taskAssignee">Assign To</label>
+          <select id="taskAssignee"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskDate">Due Date</label>
+            <input type="date" id="taskDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <textarea id="taskDesc" rows="3" placeholder="Add details or acceptance criteria..."></textarea>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" id="cancelNewTaskBtn" class="btn-secondary">Cancel</button>
+          <button type="submit" id="submitNewTaskBtn" class="btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Detail Slide-Over Panel -->
+  <div id="detailDrawer" class="drawer-overlay" hidden>
+    <div class="drawer drawer-wide">
+      <div class="drawer-header">
+        <h2>Task Details</h2>
+        <button id="closeDetailBtn" class="btn-icon">&times;</button>
+      </div>
+      <div id="detailContent" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
