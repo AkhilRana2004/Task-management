@@ -470,13 +470,23 @@ document.getElementById('newTaskForm').addEventListener('submit', async (e) => {
   } else showToast('Failed to create task', 'error');
 });
 
-document.querySelectorAll('.filter-pill').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeStatus = btn.dataset.status;
-    renderCurrentView();
+function setActiveStatusFilter(status) {
+  activeStatus = status;
+  document.querySelectorAll('.kpi-card[data-status]').forEach((card) => {
+    card.classList.toggle('active', card.dataset.status === status);
   });
+  document.querySelectorAll('.filter-pill[data-status]').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.status === status);
+  });
+  renderCurrentView();
+}
+
+document.querySelectorAll('.kpi-card[data-status]').forEach((card) => {
+  card.addEventListener('click', () => setActiveStatusFilter(card.dataset.status));
+});
+
+document.querySelectorAll('.filter-pill[data-status]').forEach((btn) => {
+  btn.addEventListener('click', () => setActiveStatusFilter(btn.dataset.status));
 });
 
 document.querySelectorAll('.view-tab').forEach((tab) => {
