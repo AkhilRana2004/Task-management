@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "sync": "git pull && git add . && git commit -m \"sync update\" && git push"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

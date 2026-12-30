@@ -329,8 +329,11 @@ window.openDetailDrawer = (id) => {
     </div>
     <div style="display:flex; gap:8px; margin-top:8px;">
       <input id="proofLabel" placeholder="Document / Link name" style="flex:1; padding:6px; border:1px solid var(--border); border-radius:6px;" />
-      <input id="proofUrl" placeholder="https://... or file link" style="flex:1; padding:6px; border:1px solid var(--border); border-radius:6px;" />
+      <input id="proofUrl" placeholder="https://... (optional if uploading file)" style="flex:1; padding:6px; border:1px solid var(--border); border-radius:6px;" />
       <button class="btn-primary" onclick="addProof('${t._id}')">Submit</button>
+    </div>
+    <div style="margin-top:8px;">
+      <input type="file" id="proofFile" style="font-size:0.82rem;" />
     </div>`;
 
   document.getElementById('detailContent').innerHTML = `
@@ -396,16 +399,30 @@ window.toggleSubtask = async (id, subId, completed) => {
 window.addProof = async (id) => {
   const label = document.getElementById('proofLabel').value.trim();
   const url = document.getElementById('proofUrl').value.trim();
-  if (!url) return showToast('Please enter a document or link URL', 'error');
-  const res = await apiFetch(`/api/tasks/${id}/proofs`, {
-    method: 'POST',
-    body: JSON.stringify({ label: label || 'Proof Document', url })
-  });
-  if (res && res.ok) {
-    showToast('Proof submitted');
-    await loadInitialData();
-    openDetailDrawer(id);
-  } else showToast('Failed to submit proof', 'error');
+  const fileInput = document.getElementById('proofFile');
+  const file = fileInput?.files?.[0];
+
+  if (!url && !file) return showToast('Please enter a link or choose a file', 'error');
+
+  const submitProof = async (finalLabel, finalUrl) => {
+    const res = await apiFetch(`/api/tasks/${id}/proofs`, {
+      method: 'POST',
+      body: JSON.stringify({ label: finalLabel, url: finalUrl })
+    });
+    if (res && res.ok) {
+      showToast('Proof submitted');
+      await loadInitialData();
+      openDetailDrawer(id);
+    } else showToast('Failed to submit proof', 'error');
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => submitProof(label || file.name, reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    await submitProof(label || 'Proof Link', url);
+  }
 };
 
 window.addComment = async (id) => {
